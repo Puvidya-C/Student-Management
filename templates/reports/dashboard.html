@@ -1,0 +1,70 @@
+{% extends "reports/base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">OVERVIEW</p><h1>Student Report Management System</h1><p class="page-subtitle">A little progress each day adds up to big results.</p></div>
+  <a class="btn btn-primary-soft" href="{% url 'student_add' %}"><i class="fa-solid fa-plus"></i> Add new student</a>
+</div>
+<section class="welcome-banner">
+  <div class="welcome-copy"><span class="welcome-kicker"><span class="sparkle">✦</span> YOUR CAMPUS, IN SYNC</span><h2>Welcome back, Jordan! <span class="wave">✦</span></h2><p>Manage student reports easily and efficiently.<br>Here's what's happening with your students today.</p><a class="banner-link" href="{% url 'students' %}">Explore reports <i class="fa-solid fa-arrow-right"></i></a></div>
+  <div class="banner-art" aria-hidden="true">
+    <div class="art-sun"></div><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+    <div class="art-book book-back"></div><div class="art-book book-front"><span></span><span></span><span></span></div>
+    <div class="art-cap"><div class="cap-top"></div><div class="cap-base"></div><div class="cap-tassel"></div></div>
+    <div class="art-certificate"><i class="fa-solid fa-award"></i><span>ACHIEVEMENT<br>CERTIFICATE</span></div>
+    <span class="art-star star-one">✦</span><span class="art-star star-two">✧</span><span class="art-star star-three">✦</span>
+  </div>
+</section>
+<section class="stats-grid" aria-label="Student statistics">
+  <article class="stat-card stat-blue"><div class="stat-top"><span class="stat-label">Total students</span><span class="stat-icon"><i class="fa-solid fa-users"></i></span></div><div class="stat-number counter" data-count="{{ total_students }}">0</div><div class="stat-foot"><span class="stat-note">Across all departments</span><span class="stat-decoration">↗</span></div></article>
+  <article class="stat-card stat-green"><div class="stat-top"><span class="stat-label">Students passed</span><span class="stat-icon"><i class="fa-solid fa-circle-check"></i></span></div><div class="stat-number counter" data-count="{{ passed_students }}">0</div><div class="stat-foot"><span class="stat-note">Meeting expectations</span><span class="stat-decoration">✦</span></div></article>
+  <article class="stat-card stat-pink"><div class="stat-top"><span class="stat-label">Needs support</span><span class="stat-icon"><i class="fa-solid fa-heart"></i></span></div><div class="stat-number counter" data-count="{{ failed_students }}">0</div><div class="stat-foot"><span class="stat-note">Students to check in on</span><span class="stat-decoration">♡</span></div></article>
+  <article class="stat-card stat-violet"><div class="stat-top"><span class="stat-label">Reports generated</span><span class="stat-icon"><i class="fa-solid fa-chart-pie"></i></span></div><div class="stat-number"><span class="counter" data-count="{{ reports_generated }}">0</span><span class="stat-percent">%</span></div><div class="stat-foot"><span class="stat-note">Student reports completed</span><span class="stat-decoration">✦</span></div></article>
+</section>
+<section class="content-grid">
+  <article class="panel chart-panel">
+    <div class="panel-heading"><div><h3>Student performance</h3><p>Pass and fail overview by semester</p></div><span class="chart-badge"><span></span> This academic year</span></div>
+    <div class="chart-summary"><div><span class="legend-dot passed-dot"></span>Passed <strong>{{ passed_students }}</strong></div><div><span class="legend-dot failed-dot"></span>Needs support <strong>{{ failed_students }}</strong></div><span class="chart-average">Semester averages</span></div>
+    <div class="chart-wrap"><canvas id="performanceChart" aria-label="Student results by semester"></canvas></div>
+    <div class="semester-foot">{% for item in chart_data %}<div><span>{{ item.label }}</span><strong>{{ item.average }}%</strong></div>{% endfor %}</div>
+  </article>
+  <article class="panel insight-panel"><div class="panel-heading"><div><h3>Class snapshot</h3><p>At a glance, this semester</p></div><span class="insight-more"><i class="fa-solid fa-ellipsis"></i></span></div>
+    <div class="snapshot-ring" style="--progress:{{ pass_rate }}%"><div class="ring-inner"><strong>{{ pass_rate }}%</strong><span>pass rate</span></div></div>
+    <p class="snapshot-copy">{% if pass_rate >= 80 %}Amazing work! Your students are making wonderful progress.{% elif total_students %}Every student has their own path. A little support goes a long way.{% else %}Add your first student to start tracking class progress.{% endif %}</p>
+    <a class="text-link" href="{% url 'students' %}">View class reports <i class="fa-solid fa-arrow-right"></i></a>
+    <div class="insight-footer"><span><i class="fa-solid fa-graduation-cap"></i> Northstar, together</span><span>✦</span></div>
+  </article>
+</section>
+<section class="panel table-panel">
+  <div class="panel-heading table-heading"><div><h3>Recent students</h3><p>Your latest student reports and results</p></div><a class="text-link" href="{% url 'students' %}">View all students <i class="fa-solid fa-arrow-right"></i></a></div>
+  <div class="table-responsive"><table class="table student-table"><thead><tr><th>STUDENT</th><th>ROLL NUMBER</th><th>DEPARTMENT</th><th>SEMESTER</th><th>RESULT</th><th></th></tr></thead><tbody>
+    {% for student in recent_students %}<tr><td><div class="student-cell"><span class="student-avatar avatar-{{ forloop.counter }}">{{ student.name|slice:":1" }}</span><span><strong>{{ student.name }}</strong><small>{{ student.email }}</small></span></div></td><td class="muted-cell">{{ student.roll_number }}</td><td>{{ student.department }}</td><td>{{ student.get_semester_display }}</td><td>{% if student.is_passed %}<span class="status-badge status-pass"><i class="fa-solid fa-circle-check"></i> Passed</span>{% else %}<span class="status-badge status-fail"><i class="fa-solid fa-circle-exclamation"></i> Needs support</span>{% endif %}</td><td><a class="table-action" href="{% url 'student_report' student.pk %}" aria-label="View report for {{ student.name }}"><i class="fa-solid fa-arrow-up-right-from-square"></i></a></td></tr>
+    {% empty %}<tr><td colspan="6" class="empty-state">No students yet. <a href="{% url 'student_add' %}">Add your first student</a>.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="quick-actions"><div class="quick-heading"><div><h3>Make it happen</h3><p>Quick actions for your everyday work</p></div></div><div class="quick-grid">
+  <a class="quick-card quick-blue" href="{% url 'student_add' %}"><span class="quick-icon"><i class="fa-solid fa-user-plus"></i></span><span><strong>Add a student</strong><small>Build your student roster</small></span><i class="fa-solid fa-arrow-right quick-arrow"></i></a>
+  <a class="quick-card quick-peach" href="{% url 'students' %}"><span class="quick-icon"><i class="fa-solid fa-file-circle-check"></i></span><span><strong>Manage reports</strong><small>Review grades and results</small></span><i class="fa-solid fa-arrow-right quick-arrow"></i></a>
+  <a class="quick-card quick-lilac" href="#performanceChart"><span class="quick-icon"><i class="fa-solid fa-chart-line"></i></span><span><strong>View analytics</strong><small>See how your class is doing</small></span><i class="fa-solid fa-arrow-right quick-arrow"></i></a>
+</div></section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+{{ chart_data|json_script:"semester-chart-data" }}
+<script>
+  window.addEventListener("DOMContentLoaded", () => {
+    const data = JSON.parse(document.getElementById("semester-chart-data").textContent);
+    const canvas = document.getElementById("performanceChart");
+    if (!canvas) return;
+    new Chart(canvas, {
+      type: "line",
+      data: { labels: data.map(item => item.label), datasets: [
+        { label: "Passed", data: data.map(item => item.passed), borderColor: "#5686f5", backgroundColor: "rgba(86,134,245,.12)", tension: .42, fill: true, pointRadius: 4, pointHoverRadius: 7, pointBackgroundColor: "#fff", pointBorderWidth: 3 },
+        { label: "Needs support", data: data.map(item => item.failed), borderColor: "#ed83a8", backgroundColor: "rgba(237,131,168,.08)", tension: .42, fill: true, pointRadius: 4, pointHoverRadius: 7, pointBackgroundColor: "#fff", pointBorderWidth: 3 }
+      ]},
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: "#17264b", padding: 12, displayColors: true, usePointStyle: true } }, scales: { x: { grid: { display: false }, border: { display: false }, ticks: { color: "#8995a8", font: { family: "DM Sans", size: 11 } } }, y: { beginAtZero: true, suggestedMax: Math.max(5, ...data.map(item => Math.max(item.passed, item.failed))) + 2, ticks: { precision: 0, color: "#a1aabc", padding: 10, font: { family: "DM Sans", size: 11 } }, grid: { color: "#eff2f7", drawTicks: false }, border: { display: false } } } }
+    });
+  });
+</script>
+{% endblock %}

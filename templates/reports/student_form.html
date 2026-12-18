@@ -1,0 +1,60 @@
+{% extends "reports/base.html" %}
+{% block title %}{% if is_edit %}Edit student{% else %}Add student{% endif %}{% endblock %}
+{% block breadcrumb %}<span>Students</span><i class="fa-solid fa-chevron-right"></i><strong>{% if is_edit %}Edit student{% else %}Add student{% endif %}</strong>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">STUDENT RECORDS</p><h1>{% if is_edit %}Edit student details{% else %}Add a new student{% endif %}</h1><p class="page-subtitle">Keep student details and academic results in one place.</p></div><a class="btn btn-outline-soft" href="{% url 'students' %}"><i class="fa-solid fa-arrow-left"></i> Back to students</a></div>
+<form method="post" class="record-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+  <section class="panel form-panel"><div class="form-section-heading"><span class="form-step">01</span><div><h3>Student information</h3><p>Basic details help keep every report personal and accurate.</p></div></div>
+    <div class="form-grid">
+      {% for field in form %}<div class="field-wrap {% if field.name == 'department' %}field-wide{% endif %}"><label for="{{ field.id_for_label }}">{{ field.label }} <span class="required-star">*</span></label>{{ field }}{% if field.help_text %}<small class="field-help">{{ field.help_text }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}
+    </div>
+  </section>
+  <section class="panel form-panel"><div class="form-section-heading"><span class="form-step form-step-purple">02</span><div><h3>Subject marks</h3><p>Add every subject and the marks earned. Grades calculate automatically.</p></div></div>
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<div class="alert alert-danger">{{ formset.non_form_errors }}</div>{% endif %}
+    <div id="subject-rows">
+      {% for subject_form in formset %}
+      <div class="subject-row" data-form-row>
+        {% for hidden in subject_form.hidden_fields %}{{ hidden }}{% endfor %}
+        <div class="field-wrap"><label>Subject <span class="required-star">*</span></label>{{ subject_form.subject }}{% for error in subject_form.subject.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="field-wrap"><label>Marks earned <span class="required-star">*</span></label>{{ subject_form.marks }}{% for error in subject_form.marks.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        <div class="field-wrap"><label>Out of <span class="required-star">*</span></label>{{ subject_form.max_marks }}{% for error in subject_form.max_marks.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+        {% if formset.can_delete %}<div class="delete-field">{{ subject_form.DELETE }}<label for="{{ subject_form.DELETE.id_for_label }}">Remove</label></div>{% endif %}
+        {% for error in subject_form.non_field_errors %}<small class="field-error row-error">{{ error }}</small>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    <template id="empty-subject-row"><div class="subject-row" data-form-row>
+      {% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+      <div class="field-wrap"><label>Subject <span class="required-star">*</span></label>{{ formset.empty_form.subject }}</div>
+      <div class="field-wrap"><label>Marks earned <span class="required-star">*</span></label>{{ formset.empty_form.marks }}</div>
+      <div class="field-wrap"><label>Out of <span class="required-star">*</span></label>{{ formset.empty_form.max_marks }}</div>
+      <div class="delete-field">{{ formset.empty_form.DELETE }}<label for="{{ formset.empty_form.DELETE.id_for_label }}">Remove</label></div>
+    </div></template>
+    <button class="add-subject-button" type="button" id="addSubject"><i class="fa-solid fa-plus"></i> Add another subject</button>
+  </section>
+  <div class="form-actions"><a class="btn btn-outline-soft" href="{% url 'students' %}">Cancel</a><button type="reset" class="btn btn-outline-soft">Reset form</button><button type="submit" class="btn btn-primary-soft"><i class="fa-solid fa-check"></i> {% if is_edit %}Save changes{% else %}Save student{% endif %}</button></div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const addButton = document.getElementById("addSubject");
+  const rows = document.getElementById("subject-rows");
+  const totalForms = document.getElementById("id_subjects-TOTAL_FORMS");
+  addButton.addEventListener("click", () => {
+    const index = Number(totalForms.value);
+    const template = document.getElementById("empty-subject-row").innerHTML.replaceAll("__prefix__", index);
+    rows.insertAdjacentHTML("beforeend", template);
+    totalForms.value = index + 1;
+    rows.lastElementChild.querySelector("input:not([type=hidden])").focus();
+  });
+  rows.addEventListener("change", event => {
+    if (event.target.matches("input[type=checkbox][name$='-DELETE']")) {
+      const row = event.target.closest("[data-form-row]");
+      row.classList.toggle("row-marked-delete", event.target.checked);
+    }
+  });
+});
+</script>{% endblock %}

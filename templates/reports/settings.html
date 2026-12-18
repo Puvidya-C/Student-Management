@@ -1,0 +1,7 @@
+{% extends "reports/base.html" %}
+{% block title %}Settings{% endblock %}
+{% block breadcrumb %}<span>Workspace</span><i class="fa-solid fa-chevron-right"></i><strong>Settings</strong>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h1>Settings</h1><p class="page-subtitle">A few details about your Northstar workspace.</p></div></div>
+<section class="panel settings-panel"><div class="form-section-heading"><span class="form-step"><i class="fa-solid fa-building-columns"></i></span><div><h3>College profile</h3><p>Workspace details used on student reports.</p></div></div><div class="settings-info-grid"><div><span>COLLEGE NAME</span><strong>Northstar College</strong></div><div><span>ACADEMIC YEAR</span><strong>2025 – 2026</strong></div><div><span>REPORT CURRENCY</span><strong>Marks and percentages</strong></div></div><div class="settings-callout"><i class="fa-regular fa-lightbulb"></i><p>Report grades and pass status are calculated automatically from each student's subject marks. You can update student details and subject scores at any time from <a href="{% url 'students' %}">Manage reports</a>.</p></div></section>
+{% endblock %}
